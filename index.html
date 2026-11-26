@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="브라우저에서 의심스러운 URL의 구조를 분석하는 교육용 보안 도구">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>PhishGuard — URL 구조 분석</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a href="./" class="brand"><span class="logo" aria-hidden="true">⛨</span>Phish<span>Guard</span></a>
+<span class="version">보안 교육용 MVP</span>
+<a class="nav-link" href="#guide">보안 안내</a>
+</div></header>
+<main class="wrap">
+<section class="hero">
+<div class="privacy"><span aria-hidden="true">◈</span> 브라우저에서만 분석</div>
+<h1>의심스러운 링크를 <em>확인하세요</em></h1>
+<p>문자나 이메일로 받은 의심스러운 링크를 확인해 보세요.</p>
+</section>
+<div class="workspace">
+<div class="left">
+<section class="panel input-panel" aria-labelledby="input-title">
+<h2 id="input-title">URL 구조 분석</h2>
+<p class="muted">입력한 URL은 외부 서버로 전송되지 않습니다.</p>
+<form id="form" novalidate>
+<label for="url">분석할 URL을 입력하세요.</label>
+<div class="field"><span aria-hidden="true">↗</span><input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com" aria-describedby="error count"><button type="button" class="clear" id="clear" aria-label="URL 지우기" hidden>×</button></div>
+<div class="field-meta"><span id="error" role="alert"></span><span id="count">0 / 2,048</span></div>
+<button class="primary" type="submit">URL 분석하기</button>
+</form>
+<div class="examples"><span>샘플 URL</span><div class="chips">
+<button type="button" data-sample="safe" class="safe"><i></i>정상 · HTTPS</button>
+<button type="button" data-sample="caution" class="caution"><i></i>주의 · HTTP</button>
+<button type="button" data-sample="danger" class="danger"><i></i>위험 · HTTP + IP + 긴 URL</button>
+</div></div>
+</section>
+<section class="panel results" id="results" hidden aria-labelledby="result-title">
+<div class="section-top"><h2 id="result-title" tabindex="-1">분석 결과</h2><button type="button" class="secondary" id="reset">다시 분석하기</button></div>
+<div class="score-box" id="score-box">
+<div class="section-top"><div><div class="muted">위험 점수</div><strong id="score">0</strong> <span class="muted">/ 100점</span></div><span class="badge" id="level"></span></div>
+<div class="gauge" role="meter" aria-label="위험 점수" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="marker"></b></div>
+<div class="ticks" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>100</span></div>
+</div>
+<h3>URL 구성 요소</h3>
+<dl id="tokens" class="tokens"></dl>
+<h3>규칙 검사</h3>
+<div id="rules" class="rules"></div>
+<p id="summary" class="summary"></p>
+<p class="notice">이 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다.</p>
+</section>
+</div>
+<aside class="panel guide" id="guide" aria-labelledby="guide-title">
+<div class="guide-icon" aria-hidden="true">⛨</div>
+<h2 id="guide-title">안전한 인터넷 사용을 위한 안내</h2>
+<p id="advice" class="advice" aria-live="polite">분석 결과가 없습니다. URL을 먼저 입력해 주세요.</p>
+<div class="tip"><span aria-hidden="true">↗</span><div><h3>링크를 바로 클릭하지 마세요</h3><p>문자나 이메일의 링크 대신 공식 앱이나 홈페이지를 직접 열어 확인하세요.</p></div></div>
+<div class="tip"><span aria-hidden="true">⌑</span><div><h3>개인정보 입력을 자제하세요</h3><p>출처가 불분명한 페이지에 비밀번호나 계좌번호를 입력하지 마세요.</p></div></div>
+<div class="tip"><span aria-hidden="true">✓</span><div><h3>발신 번호와 주소를 대조하세요</h3><p>공식 채널에 게시된 연락처와 웹사이트 주소를 확인하세요.</p></div></div>
+</aside>
+</div>
+</main>
+<footer><div class="wrap"><strong>PhishGuard</strong><p>본 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다.</p></div></footer>
+</body>
+</html>
