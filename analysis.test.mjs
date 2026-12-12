@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyze} from '../analysis.mjs';
+import {domainInfo} from '../domain.mjs';
+test('normal HTTPS',()=>{let a=analyze('https://example.com/');assert.equal(a.score,0);assert.equal(a.level,'safe');assert.equal(a.rules.length,12)});
+test('sample caution',()=>assert.equal(analyze('http://192.0.2.10/').level,'caution'));
+test('sample danger',()=>assert.equal(analyze('http://demo@192.0.2.10:8080/verify/'+ 'training-example-'.repeat(5)).level,'danger'));
+test('invalid inputs',()=>{for(const v of ['',null,'ftp://example.com','https://','https:// example.com','https://example.com/\\','https://example.com/'+ 'x'.repeat(2049)])assert.ok(analyze(v).error)});
+test('IP and userinfo',()=>{assert.equal(analyze('https://[2001:db8::1]/').domain.ip,'IPv6');assert.equal(analyze('https://demo@192.0.2.10/').domain.ip,'IPv4');assert.equal(analyze('https://@example.com/').rules.find(r=>r.title==='사용자 정보 구문').hit,true)});
+test('domain boundaries and PSL',()=>{assert.equal(domainInfo('a.b.example.co.kr').registered,'example.co.kr');assert.equal(domainInfo('alpha.github.io').registered,'alpha.github.io');assert.equal(domainInfo('a.city.kawasaki.jp').registered,'city.kawasaki.jp')});
+test('international domain and benign brand',()=>{assert.ok(analyze('https://한국.example/').rules.find(r=>r.title==='국제화 도메인').hit);assert.equal(analyze('https://mail.google.com/').brand,null);assert.equal(analyze('https://google.example/').brand,'google')});
+test('shortener and encoded data',()=>{assert.ok(analyze('https://bit.ly/demo').rules.find(r=>r.title==='단축 URL').hit);assert.ok(analyze('https://%65xample.com/').rules.find(r=>r.title==='인코딩된 호스트').hit)});
+test('group cap',()=>{let a=analyze('http://demo@google.example:8080/verify');assert.equal(a.groupScores.disguise,35);assert.ok(a.score<=100)});
+test('maximum normalized score',()=>{const a=analyze('http://demo@192.0.2.10:8080/verify/'+ '%41'.repeat(50));assert.equal(a.score,100)});
