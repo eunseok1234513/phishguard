@@ -7,8 +7,8 @@ const advice = byId('advice');
 const emptyAdvice = advice.textContent;
 const samples = {
   safe: 'https://example.com/',
-  caution: 'http://example.com/',
-  danger: 'http://192.0.2.10/demo/' + 'training-example-'.repeat(5)
+  caution: 'http://192.0.2.10/',
+  danger: 'http://demo@192.0.2.10:8080/verify/' + 'training-example-'.repeat(5)
 };
 const levels = {
   safe: ['낮은 패턴 위험', '검사한 URL 구조에서 의심 패턴이 발견되지 않았습니다. 다만 실제 안전성을 보장하지는 않습니다.'],
@@ -37,7 +37,7 @@ function updateInput() {
   clearResult();
 }
 
-function showResult({value, url, rules, score, level}) {
+function showResult({value, url, domain, rules, score, level}) {
   const [label, guidance] = levels[level];
   const scoreBox = byId('score-box');
   scoreBox.className = 'score-box ' + level;
@@ -49,7 +49,10 @@ function showResult({value, url, rules, score, level}) {
 
   const tokens = [
     ['프로토콜', url.protocol.slice(0, -1)],
-    ['호스트', url.host],
+    ['호스트', url.hostname],
+    ['등록 가능 도메인', domain.registered || '해당 없음'],
+    ['서브도메인', domain.subdomains.join('.') || '없음'],
+    ['포트', url.port || '기본 포트'],
     ['경로', url.pathname],
     ['전체 길이', value.length.toLocaleString('ko-KR') + '자']
   ];
@@ -61,15 +64,15 @@ function showResult({value, url, rules, score, level}) {
   byId('rules').replaceChildren(...rules.map(rule => {
     const item = element('div', '', 'rule ' + (rule.hit ? level : ''));
     const heading = element('div', '', 'section-top');
-    heading.append(element('h4', rule.title), element('strong', rule.hit ? '탐지 +' + rule.weight + '점' : '미탐지 · 0점'));
+    heading.append(element('h4', rule.title), element('strong', rule.hit ? '탐지 · ' + rule.weight + '점 후보' : '미탐지 · 0점'));
     heading.firstChild.style.margin = '0';
-    item.append(heading, element('p', rule.reason + ' 해당 시 +' + rule.weight + '점'));
+    item.append(heading, element('p', rule.reason + ' 기본 가중치 ' + rule.weight + '점'));
     return item;
   }));
   const detected = rules.filter(rule => rule.hit).map(rule => rule.reason);
   byId('summary').textContent = detected.length
     ? '탐지된 의심 요소: ' + detected.join(' ')
-    : '검사한 세 가지 항목에서 의심 패턴이 발견되지 않았습니다. 분석 결과는 실제 안전성을 보장하지 않습니다.';
+    : '검사 항목에서 의심 패턴이 발견되지 않았습니다. 분석 결과는 실제 안전성을 보장하지 않습니다.';
   advice.className = 'advice ' + level;
   advice.textContent = level === 'safe' && detected.length
     ? '검사한 URL에서 위험 점수가 낮게 나왔습니다. 다만 실제 안전성을 보장하지는 않습니다.'
