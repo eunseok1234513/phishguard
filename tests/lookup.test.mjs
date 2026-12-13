@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lookup} from '../server/lookup.mjs';
+const env={WEB_RISK_ENABLED:'true',WEB_RISK_API_KEY:'mock',UPSTASH_REDIS_REST_URL:'https://redis.example/',UPSTASH_REDIS_REST_TOKEN:'mock',WEB_RISK_DAILY_LIMIT:'100'};
+const json=(obj,ok=true)=>({ok,json:async()=>obj});
+test('disabled and invalid fail without sending',async()=>{const no=()=>{throw Error('not called')};assert.equal((await lookup('https://example.com',{env:{},fetcher:no})).status,'unavailable');assert.equal((await lookup('https://user@example.com',{env,fetcher:no})).status,'invalid')});
+test('listed and fragment removal; never contacts target',async()=>{let calls=[];const answer=await lookup('https://example.com/path?q=1#secret',{env,fetcher:async(url,options)=>{calls.push([url,options]);return calls.length===1?json({result:1}):json({threat:{threatTypes:['MALWARE']}})}});assert.equal(answer.status,'listed');const u=new URL(calls[1][0]);assert.equal(u.hostname,'webrisk.googleapis.com');assert.equal(u.searchParams.get('uri'),'https://example.com/path?q=1');assert.equal(u.searchParams.getAll('threatTypes').length,3)});
+test('empty result is not listed',async()=>{let i=0;assert.equal((await lookup('https://example.com',{env,fetcher:async()=>json(++i===1?{result:1}:{})})).status,'not-listed')});
+test('quota blocks all provider calls',async()=>{let i=0;assert.equal((await lookup('https://example.com',{env,fetcher:async()=>{i++;return json({result:0})}})).status,'limited');assert.equal(i,1)});
+test('failed budget, malformed provider or provider error are unavailable',async()=>{for(const replies of [[json({error:'bad'})],[json({result:1}),json({error:'bad'})],[json({result:1}),json({},false)]]){let i=0;assert.equal((await lookup('https://example.com',{env,fetcher:async()=>replies[i++]})).status,'unavailable')}});
