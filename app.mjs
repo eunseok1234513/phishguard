@@ -23,7 +23,24 @@ function element(tag, text, className = '') {
   return node;
 }
 
+let lookupController;
+let lookupUrl;
+let lookupGeneration = 0;
+const consent = byId('lookup-consent');
+const lookupButton = byId('lookup-button');
+const lookupStatus = byId('lookup-status');
+function resetLookup() {
+  lookupGeneration++;
+  lookupController?.abort();
+  lookupController = undefined;
+  lookupUrl = undefined;
+  consent.checked = false;
+  lookupButton.disabled = true;
+  lookupStatus.className = 'advice';
+  lookupStatus.textContent = '조회하지 않음';
+}
 function clearResult() {
+  resetLookup();
   results.hidden = true;
   advice.className = 'advice';
   advice.textContent = emptyAdvice;
@@ -77,6 +94,15 @@ function showResult({value, url, domain, rules, score, level}) {
   advice.textContent = level === 'safe' && detected.length
     ? '검사한 URL에서 위험 점수가 낮게 나왔습니다. 다만 실제 안전성을 보장하지는 않습니다.'
     : guidance;
+  lookupUrl = new URL(url.href);
+  lookupUrl.hash = '';
+  if (url.username || url.password || /^https?:\/\/[^/?#]*@/i.test(value)) {
+    lookupUrl = undefined;
+    lookupStatus.textContent = '사용자 정보가 포함된 주소는 외부 조회하지 않습니다.';
+  } else if (lookupUrl.href.length > 2048) {
+    lookupUrl = undefined;
+    lookupStatus.textContent = '변환된 URL 길이가 외부 조회 한도를 초과합니다.';
+  }
   results.hidden = false;
   byId('result-title').focus();
 }
@@ -110,3 +136,39 @@ function reset() {
 }
 byId('clear').addEventListener('click', reset);
 byId('reset').addEventListener('click', reset);
+
+
+consent.addEventListener('change', () => {
+  lookupButton.disabled = !consent.checked || !lookupUrl || !!lookupController;
+});
+lookupButton.addEventListener('click', async () => {
+  if (!consent.checked || !lookupUrl || lookupController) return;
+  const generation = lookupGeneration;
+  const controller = new AbortController();
+  lookupController = controller;
+  lookupButton.disabled = true;
+  lookupStatus.className = 'advice';
+  lookupStatus.textContent = '위협 목록 조회 중…';
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch('/api/check', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:lookupUrl.href,consent:true}),signal:controller.signal,cache:'no-store'});
+    const data = await response.json();
+    if (generation !== lookupGeneration) return;
+    const labels={SOCIAL_ENGINEERING:'피싱·사회공학',MALWARE:'악성코드',UNWANTED_SOFTWARE:'원치 않는 소프트웨어'};
+    if(response.ok && data.status==='listed' && Array.isArray(data.types)){
+      lookupStatus.className='advice danger';
+      lookupStatus.textContent='Google 위협 목록에 등록됨: '+data.types.map(t=>labels[t]||'기타 위협').join(', ')+'. 접속하지 말고 공식 채널을 이용하세요.';
+    } else if(response.ok && data.status==='not-listed'){
+      lookupStatus.className='advice';
+      lookupStatus.textContent='조회한 목록에서 발견되지 않음. 실제 안전성을 보장하지 않습니다.';
+    } else {
+      lookupStatus.className='advice caution';
+      lookupStatus.textContent=data.status==='limited'?'오늘의 외부 조회 한도에 도달했습니다. 구조 분석은 계속 이용할 수 있습니다.':'외부 조회를 완료하지 못했습니다. 미등록 또는 안전으로 판단할 수 없습니다.';
+    }
+  } catch {
+    if(generation===lookupGeneration){lookupStatus.className='advice caution';lookupStatus.textContent='조회 오류 또는 시간 초과. 구조 분석 결과만 참고하세요.';}
+  } finally {
+    clearTimeout(timer);
+    if(generation===lookupGeneration){lookupController=undefined;lookupButton.disabled=!consent.checked||!lookupUrl;}
+  }
+});

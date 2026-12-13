@@ -1,6 +1,6 @@
-# PhishGuard v0.2
+# PhishGuard v0.3
 
-과제용 v0.1을 기반으로 만든 브라우저 내부 URL 구조 분석 도구입니다. 원본 디자인과 입력/결과 구조를 유지했습니다. 외부 연결, URL 방문, 악성 URL DB 조회 및 단축 URL 해제는 수행하지 않습니다.
+과제용 v0.1을 기반으로 만든 브라우저 내부 URL 구조 분석 도구입니다. 원본 디자인과 입력/결과 구조를 유지했습니다. 기본 구조 분석은 외부 연결 없이 실행됩니다. 별도 동의 조회는 아래 v0.3 설명을 따르며, URL 방문 또는 단축 URL 해제는 수행하지 않습니다.
 
 ## 실행
 - 폴더 전체를 정적 사이트로 배포합니다 (기존 Vercel 프로젝트에서 파일 교체 가능).
@@ -21,3 +21,32 @@
 
 ## 배포
 기존 배포본은 수정하지 않았습니다. ZIP 압축을 풀고 새 브랜치 또는 별도 테스트 배포에서 확인한 후 반영하세요. 기존 브라우저 전용 CSP를 유지합니다.
+
+# v0.3 — 선택형 Google Web Risk 조회
+
+기존 구조 분석은 그대로 유지하며, 사용자 동의 후에만 별도 조회합니다. 확인 결과는 구조 점수와 독립적으로 표시됩니다. URL 자체는 방문하지 않습니다. 서버와 Google에는 URL 경로 및 쿼리가 전달되므로 비밀번호, 개인화 링크, 인증 토큰이 들어 있는 주소를 조회하지 않습니다. 프래그먼트는 제거합니다. 사용자 정보 구문이 있는 URL은 조회를 거부합니다.
+
+## Vercel Preview 설정
+1. develop 브랜치에 이 ZIP 내부의 파일 및 폴더를 기존 프로젝트 루트에 반영합니다.
+2. Google Cloud Console에서 전용 프로젝트를 만들고 Web Risk API를 활성화합니다. 결제 조건을 확인하고 API 키를 Web Risk API로 제한합니다. Google Cloud Console의 할당량 및 예산 알림도 확인합니다. 예산 알림은 하드 차단이 아닙니다.
+3. Upstash Redis 데이터베이스를 생성하고 REST URL 및 REST TOKEN을 준비합니다. 무료/유료 플랜과 호출 제한을 별도로 확인합니다.
+4. Vercel 프로젝트 Settings → Environment Variables에서 Preview 환경에 아래 값을 입력합니다 (키는 GitHub/채팅에 공개하지 마세요).
+   - WEB_RISK_ENABLED=true
+   - WEB_RISK_API_KEY
+   - UPSTASH_REDIS_REST_URL
+   - UPSTASH_REDIS_REST_TOKEN
+   - WEB_RISK_DAILY_LIMIT=100
+5. Preview 재배포 후 일반 URL을 분석하고 동의 체크, 외부 조회 버튼을 테스트합니다. 설정 값이 없으면 외부 조회는 실패 상태로 안전하게 종료됩니다. Production은 변수를 따로 설정하기 전까지 외부 조회를 활성화하지 않습니다.
+6. 정식 출시 전 Vercel Firewall/봇 제한 또는 인증 등 추가적인 남용 방어를 적용합니다. 현재 Redis 카운터는 전체 인스턴스 공유 UTC 일일 호출 제한이며 IP별 제한이나 DDoS 방어는 아닙니다. 날짜별 키를 공유하는 단일 Redis를 사용해야 합니다. 기본 100회/일 (최대 3100회/월); 최대 설정값 3000회/일. 다른 프로젝트·API 소비량과 별개이므로 과금 제로를 보장하지 않습니다. Redis 및 Vercel 사용료는 별도입니다.
+7. 운영 전 개인정보처리방침, 서비스 한계, Google 및 Vercel 이용약관, 데이터 처리 및 보존을 검토하세요. Vercel Hobby는 비상업용이므로 광고 수익화 시 적합한 상업용 호스팅으로 변경해야 합니다.
+
+## 테스트
+Node.js에서 node --test: 기존 구조 검사 10개 + 외부 조회 모의 테스트 5개. 실제 API 키 및 실제 배포 테스트는 별도로 필요합니다. 로컬 정적 HTTP 서버는 Vercel Functions를 실행하지 않으므로 외부 조회가 작동하지 않습니다.
+
+## 공식 문서
+- https://cloud.google.com/web-risk/pricing
+- https://docs.cloud.google.com/web-risk/docs/lookup-api
+- https://docs.cloud.google.com/web-risk/quotas
+- https://vercel.com/docs/functions/runtimes/node-js
+- https://upstash.com/docs/redis/features/restapi
+- https://vercel.com/legal/terms
