@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="브라우저에서 의심스러운 URL의 구조를 분석하는 교육용 보안 도구">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>PhishGuard — URL 구조 분석</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
@@ -12,12 +12,12 @@
 <body>
 <header><div class="wrap nav">
 <a href="./" class="brand"><span class="logo" aria-hidden="true">⛨</span>Phish<span>Guard</span></a>
-<span class="version">v0.2 · 구조 분석</span>
+<span class="version">v0.3 · 구조 + 위협 조회</span>
 <a class="nav-link" href="#guide">보안 안내</a>
 </div></header>
 <main class="wrap">
 <section class="hero">
-<div class="privacy"><span aria-hidden="true">◈</span> 브라우저에서만 분석</div>
+<div class="privacy"><span aria-hidden="true">◈</span> 기본 분석은 브라우저에서</div>
 <h1>의심스러운 링크를 <em>확인하세요</em></h1>
 <p>문자나 이메일로 받은 의심스러운 링크를 확인해 보세요.</p>
 </section>
@@ -25,7 +25,7 @@
 <div class="left">
 <section class="panel input-panel" aria-labelledby="input-title">
 <h2 id="input-title">URL 구조 분석</h2>
-<p class="muted">입력한 URL은 외부 서버로 전송되지 않습니다.</p>
+<p class="muted">기본 분석은 외부 전송 없이 실행됩니다. 위협 목록 조회는 별도로 선택할 수 있습니다.</p>
 <form id="form" novalidate>
 <label for="url">분석할 URL을 입력하세요.</label>
 <div class="field"><span aria-hidden="true">↗</span><input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://example.com" aria-describedby="error count"><button type="button" class="clear" id="clear" aria-label="URL 지우기" hidden>×</button></div>
@@ -45,12 +45,19 @@
 <div class="gauge" role="meter" aria-label="위험 점수" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="marker"></b></div>
 <div class="ticks" aria-hidden="true"><span>0</span><span>25</span><span>55</span><span>100</span></div>
 </div>
+<section class="lookup-panel" aria-labelledby="lookup-title">
+<h3 id="lookup-title">악성 URL 목록 조회</h3>
+<p class="muted">Google Web Risk에 알려진 피싱·악성코드·원치 않는 소프트웨어 URL인지 확인합니다. 미등록은 안전을 보장하지 않습니다.</p>
+<label class="lookup-consent"><input id="lookup-consent" type="checkbox"> URL의 주소·경로·쿼리를 PhishGuard 서버와 Google에 전송하는 데 동의합니다. 비밀번호·인증 토큰 등이 포함된 링크는 조회하지 마세요. 프래그먼트(# 이후)는 전송하지 않습니다.</label>
+<button type="button" class="secondary" id="lookup-button" disabled>위협 목록 조회하기</button>
+<p id="lookup-status" class="advice" role="status" aria-live="polite">조회하지 않음</p>
+</section>
 <h3>URL 구성 요소</h3>
 <dl id="tokens" class="tokens"></dl>
 <h3>규칙 검사</h3><p class="muted score-note">항목별 기본 가중치를 합산하되 유사한 유형의 중복 점수를 제한하고 100점 척도로 환산합니다. 점수는 피싱 확률이 아닙니다.</p>
 <div id="rules" class="rules"></div>
 <p id="summary" class="summary"></p>
-<p class="notice">이 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다. 악성 URL 데이터베이스 및 최종 목적지는 조회하지 않습니다.</p>
+<p class="notice">이 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다. 구조 점수는 악성 목록 조회와 별개이며 최종 목적지는 검사하지 않습니다.</p>
 </section>
 </div>
 <aside class="panel guide" id="guide" aria-labelledby="guide-title">
@@ -63,6 +70,6 @@
 </aside>
 </div>
 </main>
-<footer><div class="wrap"><strong>PhishGuard</strong><p>본 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다. 악성 URL 데이터베이스 및 최종 목적지는 조회하지 않습니다.</p></div></footer>
+<footer><div class="wrap"><strong>PhishGuard</strong><p>본 분석은 URL 구조에 기반한 교육용 참고 정보이며 실제 피싱 여부나 안전성을 확정하지 않습니다. 구조 점수는 악성 목록 조회와 별개이며 최종 목적지는 검사하지 않습니다.</p></div></footer>
 </body>
 </html>
