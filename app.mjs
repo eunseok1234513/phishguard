@@ -78,18 +78,15 @@ function showResult({value, url, domain, rules, score, level}) {
     item.append(element('dt', name), element('dd', content));
     return item;
   }));
-  byId('rules').replaceChildren(...rules.map(rule => {
+  byId('rules').replaceChildren(...[...rules].sort((a,b)=>Number(b.hit)-Number(a.hit)).map(rule => {
     const item = element('div', '', 'rule ' + (rule.hit ? level : ''));
     const heading = element('div', '', 'section-top');
-    heading.append(element('h4', rule.title), element('strong', rule.hit ? '탐지 · ' + rule.weight + '점 후보' : '미탐지 · 0점'));
+    heading.append(element('h4', rule.title), element('strong', rule.hit ? '탐지 · 가중치 '+rule.weight : '미탐지'));
     heading.firstChild.style.margin = '0';
-    item.append(heading, element('p', rule.reason + ' 기본 가중치 ' + rule.weight + '점'));
+    item.append(heading, element('p', rule.hit ? rule.reason : '이 조건에 해당하지 않습니다.'));
     return item;
   }));
   const detected = rules.filter(rule => rule.hit).map(rule => rule.reason);
-  byId('summary').textContent = detected.length
-    ? '탐지된 의심 요소: ' + detected.join(' ')
-    : '검사 항목에서 의심 패턴이 발견되지 않았습니다. 분석 결과는 실제 안전성을 보장하지 않습니다.';
   advice.className = 'advice ' + level;
   advice.textContent = level === 'safe' && detected.length
     ? '검사한 URL에서 위험 점수가 낮게 나왔습니다. 다만 실제 안전성을 보장하지는 않습니다.'
@@ -103,10 +100,16 @@ function showResult({value, url, domain, rules, score, level}) {
     lookupUrl = undefined;
     lookupStatus.textContent = '변환된 URL 길이가 외부 조회 한도를 초과합니다.';
   }
+  consent.disabled = !lookupUrl;
+  byId('checks').open = false;
+  byId('check-label').textContent = '검사 상세 · '+rules.length+'개 중 '+detected.length+'개 탐지';
+  byId('summary').textContent = detected.length ? '확인할 특징 · '+rules.filter(r=>r.hit).map(r=>r.title).join(' / ') : '12개 검사에서 의심 패턴이 발견되지 않았어요. 실제 안전성을 보장하지는 않아요.';
   results.hidden = false;
-  byId('result-title').focus();
+  results.scrollIntoView({block:'start'});
+  byId('result-title').focus({preventScroll:true});
 }
 
+document.querySelector('a[href="#method"]').addEventListener('click',()=>{byId('method').open=true});
 input.addEventListener('input', updateInput);
 byId('form').addEventListener('submit', event => {
   event.preventDefault();
@@ -158,6 +161,10 @@ lookupButton.addEventListener('click', async () => {
     if(response.ok && data.status==='listed' && Array.isArray(data.types)){
       lookupStatus.className='advice danger';
       lookupStatus.textContent='Google 위협 목록에 등록됨: '+data.types.map(t=>labels[t]||'기타 위협').join(', ')+'. 접속하지 말고 공식 채널을 이용하세요.';
+      advice.className='advice danger';
+      advice.textContent=lookupStatus.textContent;
+      lookupUrl=undefined;
+      consent.disabled=true;
     } else if(response.ok && data.status==='not-listed'){
       lookupStatus.className='advice';
       lookupStatus.textContent='조회한 목록에서 발견되지 않음. 실제 안전성을 보장하지 않습니다.';
