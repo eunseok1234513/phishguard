@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="초대장이나 비밀번호 재설정 링크는 주소 자체가 일회용 열쇠 역할을 할 수 있습니다.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>공유하면 위험한 링크 구별하기 | PhishGuard</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<header><div class="wrap nav">
+<a href="./" class="brand"><span class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 11 3 3 5-6"/></svg></span>Phish<span>Guard</span></a>
+<span class="version">v0.4.1</span>
+<a class="nav-link" href="method.html">분석 기준</a><a class="nav-link" href="guide.html">예방 가이드</a>
+</div></header>
+<main class="wrap reading"><a href="./">← URL 검사</a><h1>공유하면 위험한 링크 구별하기</h1><p class="intro">초대장이나 비밀번호 재설정 링크는 주소 자체가 일회용 열쇠 역할을 할 수 있습니다.</p><section><h2>물음표 뒤의 정보</h2><p>https://example.com/reset?token=DEMO 에서 token=DEMO는 예시입니다. 실제 링크의 값은 계정 접근 권한을 줄 수 있습니다. 주소 경로에 비밀 값이 들어가는 경우도 있습니다.</p></section><section><h2>조회 전에 판단하기</h2><p>PhishGuard의 외부 조회는 # 뒤를 제외하지만 경로와 쿼리는 전송합니다. 개인용 링크라면 외부 조회를 생략하세요. 일부를 지운 주소로 검사하면 원래 페이지와 다른 결과가 나올 수 있습니다.</p></section><section><h2>실수로 공유했다면</h2><p>해당 서비스에서 초대 링크를 취소하거나 재설정 링크를 다시 발급하고 기존 링크의 무효화 여부를 확인하세요. 계정의 최근 로그인 기록도 살펴보세요.</p></section><nav aria-label="이어 보기"><a href="guide.html">피싱 예방 가이드</a><a href="how.html">이용 방법</a><a href="faq.html">자주 묻는 질문</a></nav></main><footer><div class="wrap pgfoot"><nav aria-label="사이트 안내"><a href="about.html">서비스 소개</a><a href="how.html">이용 방법</a><a href="method.html">점수 계산 방식</a><a href="guide.html">피싱 예방 가이드</a><a href="faq.html">자주 묻는 질문</a><a href="privacy.html">개인정보처리방침</a><a href="terms.html">이용약관</a><a href="contact.html">문의하기</a></nav><p>© PhishGuard · 분석 결과는 참고용이며 링크의 안전을 보장하지 않습니다.</p></div></footer></body></html>
