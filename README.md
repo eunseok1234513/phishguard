@@ -1,4 +1,4 @@
-# PhishGuard v0.4
+# PhishGuard v0.4.1
 
 과제용 v0.1을 기반으로 만든 브라우저 내부 URL 구조 분석 도구입니다. v0.4에서는 모바일 화면을 개선하고 구조 점수와 Google 위협 목록 결과를 구분했습니다. v0.3에서 업데이트할 때 index.html, app.mjs, style.css를 함께 교체하세요. 기본 구조 분석은 외부 연결 없이 실행됩니다. 별도 동의 조회는 아래 v0.3 설명을 따르며, URL 방문 또는 단축 URL 해제는 수행하지 않습니다.
 
@@ -50,3 +50,9 @@ Node.js에서 node --test: 기존 구조 검사 10개 + 외부 조회 모의 테
 - https://vercel.com/docs/functions/runtimes/node-js
 - https://upstash.com/docs/redis/features/restapi
 - https://vercel.com/legal/terms
+
+## v0.4.1 배포 메모
+v0.4 루트에 모든 HTML 파일과 style.css, copy.js, README.md를 덮어쓰세요. API, 환경 변수 변경은 없습니다.
+- 문의 페이지는 로컬 초안 전용입니다. 신청 전 contact.html에 공개 가능한 실제 연락처를 추가하고 privacy.html에 운영자, 문의 처리와 보관 기간, 실제 처리 지역 및 업체별 로그 설정을 반영하세요.
+- 광고 스크립트는 없습니다. 상업 이용 가능한 호스팅에서 실제 도메인을 확인하고 광고 적용 전 쿠키·제3자 제공 안내, 대상 지역별 동의 절차 및 CSP를 검토하세요. 현재 CSP는 외부 광고를 차단합니다.
+- Preview에서 샘플 3개, 외부 조회 동의, 가이드 이동, 문의 복사를 확인하세요. 호스팅을 바꾸면 /api/check 서버 함수도 별도 검증하세요.
