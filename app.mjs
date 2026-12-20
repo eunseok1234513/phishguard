@@ -109,7 +109,6 @@ function showResult({value, url, domain, rules, score, level}) {
   byId('result-title').focus({preventScroll:true});
 }
 
-document.querySelector('a[href="#method"]').addEventListener('click',()=>{byId('method').open=true});
 input.addEventListener('input', updateInput);
 byId('form').addEventListener('submit', event => {
   event.preventDefault();
