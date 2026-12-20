@@ -24,7 +24,7 @@ export async function lookup(input, {env=process.env, fetcher=fetch, now=new Dat
     const redis=new URL(read('UPSTASH_REDIS_REST_URL'));
     if(redis.protocol!=='https:' || redis.username || redis.password || redis.pathname!=='/' || redis.search || redis.hash) return fail(stage);
     stage='REDIS_REQUEST';
-    const budget=await fetcher(redis.href,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(['EVAL',SCRIPT,1,'phishguard:webrisk:daily:'+now.toISOString().slice(0,10),limit]),signal:AbortSignal.timeout(5000),redirect:'error'});
+    const budget=await fetcher(redis.href,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(['EVAL',SCRIPT,1,'phishguard:webrisk:daily:'+now.toISOString().slice(0,10),limit]),signal:AbortSignal.timeout(5000),redirect:'manual'});
     if(!budget.ok) return fail('REDIS_HTTP',budget.status);
     stage='REDIS_RESPONSE';
     const b=await budget.json();
@@ -37,7 +37,7 @@ export async function lookup(input, {env=process.env, fetcher=fetch, now=new Dat
     endpoint.searchParams.set('uri',target.href);
     for(const type of TYPES) endpoint.searchParams.append('threatTypes',type);
     endpoint.searchParams.set('key',key);
-    const response=await fetcher(endpoint.href,{signal:AbortSignal.timeout(7000),redirect:'error'});
+    const response=await fetcher(endpoint.href,{signal:AbortSignal.timeout(7000),redirect:'manual'});
     if(!response.ok) return fail('GOOGLE_HTTP',response.status);
     stage='GOOGLE_RESPONSE';
     const data=await response.json();
