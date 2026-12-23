@@ -30,5 +30,17 @@
         "period": 60
       }
     }
-  ]
+  ],
+  "previews": {
+    "ratelimits": [
+      {
+        "name": "CHECK_LIMIT",
+        "namespace_id": "420732",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      }
+    ]
+  }
 }
