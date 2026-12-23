@@ -1,0 +1,8 @@
+#pg-metrics[hidden],#pg-options[hidden]{display:none}
+#pg-metrics{margin:16px auto;padding:16px 20px;background:#112634;color:#e0eef2;border:1px solid #365464;border-radius:16px;line-height:1.6;font-size:14px}
+#pg-metrics p{margin:0 0 10px}
+#pg-metrics a,#pg-options{color:#82eedc}
+#pg-metrics button,#pg-options{font:inherit;cursor:pointer}
+#pg-metrics button{padding:8px 16px;margin:3px 6px 0 0;color:white;border:1px solid #668293;border-radius:10px;background:#1b3949}
+#pg-metrics button:hover{border-color:#82eedc}
+#pg-options{padding:0;background:none;border:0;text-decoration:underline}
