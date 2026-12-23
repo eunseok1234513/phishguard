@@ -5,15 +5,21 @@ const id=(process.env.GA4_ID||'').trim();
 if(id && !/^G-[A-Z0-9]{6,20}$/.test(id)) throw Error('GA4_ID must be a G- measurement ID');
 assets.push('analytics.js','analytics.css');
 const policy = text => text.replace("connect-src 'self'", "script-src 'self' https://www.googletagmanager.com; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com");
-const allowed=new Set([...pages,...assets]);
+const allowed=new Set([...pages,...assets,'robots.txt','sitemap.xml']);
+const origin='https://phishguard.toolnori.com';
+const publicPages=pages.filter(file=>file!=='404.html');
+const urlFor=file=>origin+(file==='index.html'?'/':'/'+file.slice(0,-5));
 mkdirSync('cf-public',{recursive:true});
 if(!lstatSync('cf-public').isDirectory()) throw Error('Invalid output directory');
 for(const file of readdirSync('cf-public')){
  if(!allowed.has(file)||!lstatSync('cf-public/'+file).isFile()) throw Error('Unexpected output file. Inspect cf-public before rebuilding.');
 }
-for(const file of allowed) if(!lstatSync(file).isFile()) throw Error('Expected regular file: '+file);
+for(const file of [...pages,...assets]) if(!lstatSync(file).isFile()) throw Error('Expected regular file: '+file);
 for(const file of pages){
  let html=readFileSync(file,'utf8').replace('>v0.4.1<','>v0.4.2<');
+ if(publicPages.includes(file) && !html.includes('rel="canonical"')){
+   html=html.replace('</head>',`<link rel="canonical" href="${urlFor(file)}"></head>`);
+ }
  if(file==='privacy.html') html=html.replace('호스팅 서비스 Vercel이','호스팅 서비스 Cloudflare가').replace('https://vercel.com/legal/privacy-policy','https://www.cloudflare.com/privacypolicy/').replace('Vercel 개인정보 안내','Cloudflare 개인정보 안내');
  if(id && file!=='404.html'){
    const page=file==='contact.html'?'':file==='index.html'?'/':'/'+file.slice(0,-5);
@@ -33,3 +39,13 @@ for(const file of pages){
 }
 for(const file of assets) copyFileSync(file,'cf-public/'+file);
 if(id)writeFileSync('cf-public/_headers',policy(readFileSync('_headers','utf8')));
+
+writeFileSync('cf-public/robots.txt',`User-agent: *
+Disallow: /api/
+Sitemap: ${origin}/sitemap.xml
+`);
+writeFileSync('cf-public/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${publicPages.map(file=>`  <url><loc>${urlFor(file)}</loc></url>`).join('\n')}
+</urlset>
+`);
