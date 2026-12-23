@@ -169,7 +169,9 @@ lookupButton.addEventListener('click', async () => {
       lookupStatus.textContent='조회한 목록에서 발견되지 않음. 실제 안전성을 보장하지 않습니다.';
     } else {
       lookupStatus.className='advice caution';
-      lookupStatus.textContent=data.status==='limited'?'오늘의 외부 조회 한도에 도달했습니다. 구조 분석은 계속 이용할 수 있습니다.':'외부 조회를 완료하지 못했습니다. 미등록 또는 안전으로 판단할 수 없습니다.';
+      lookupStatus.textContent=data.status==='rate-limited'
+        ? '같은 네트워크에서 조회 요청이 많아요. 1분 후 다시 시도하세요. 구조 분석은 계속 이용할 수 있어요.'
+        : data.status==='limited'?'오늘의 외부 조회 한도에 도달했습니다. 구조 분석은 계속 이용할 수 있습니다.':'외부 조회를 완료하지 못했습니다. 미등록 또는 안전으로 판단할 수 없습니다.';
     }
   } catch {
     if(generation===lookupGeneration){lookupStatus.className='advice caution';lookupStatus.textContent='조회 오류 또는 시간 초과. 구조 분석 결과만 참고하세요.';}
